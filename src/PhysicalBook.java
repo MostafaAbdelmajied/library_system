@@ -1,12 +1,10 @@
-public class PhysicalBook extends Book{
-
-    public PhysicalBook(String title) {
-        super(title);
+public class PhysicalBook extends Book {
+    public PhysicalBook(String title, String author, int year, boolean borrowable) {
+        super(title, author, year, borrowable);
     }
 
     @Override
-    public void borrowBook(User user) {
-        System.out.println("Physical Book: "+super.getTitle() + " has been borrowed by " + user.getName() + ".");
-
+    public String getDescription() {
+        return "Physical Book: " + super.getDescription();
     }
 }

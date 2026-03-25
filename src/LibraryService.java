@@ -1,41 +1,61 @@
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public class LibraryService {
-    private LibraryService instance;
-    private List<Book> books = new ArrayList<>();
+    private static final LibraryService INSTANCE = new LibraryService();
 
-    LibraryService(){
+    private final Map<String, BookInterface> books = new LinkedHashMap<>();
 
-    }
-    public void addBook(Book book) {
-        books.add(book);
+    private LibraryService() {
     }
 
-    public Book findBook(String title) {
-        for (Book book : books) {
-            if (book.getTitle().equalsIgnoreCase(title)) {
-                return book;
-            }
+    public static LibraryService getInstance() {
+        return INSTANCE;
+    }
+
+    public void addBook(BookInterface book) {
+        books.put(normalize(book.getTitle()), book);
+        System.out.println("Added: " + book.getDescription());
+    }
+
+    public BookInterface findBook(String title) {
+        return books.get(normalize(title));
+    }
+
+    public boolean borrowBook(String title, User user) {
+        BookInterface book = findBook(title);
+        if (book == null) {
+            System.out.println("Book not found: " + title);
+            return false;
         }
-        return null;
-    }
-
-    public void borrowBook(String title,User user) {
-        Book book = findBook(title);
-        if (book != null) {
-            book.borrowBook(user);
-        } else {
-            System.out.println("Book not found.");
-        }
+        return book.borrowBook(user);
     }
 
     public void returnBook(String title) {
-        Book book = findBook(title);
-        if (book != null) {
-            book.returnBook();
-        } else {
-            System.out.println("Book not found.");
+        BookInterface book = findBook(title);
+        if (book == null) {
+            System.out.println("Book not found: " + title);
+            return;
         }
+        book.returnBook();
+    }
+
+    public void reserveBook(String title, User user) {
+        BookInterface book = findBook(title);
+        if (book == null) {
+            System.out.println("Book not found: " + title);
+            return;
+        }
+        book.addAvailabilityObserver(user);
+        System.out.println(user.getName() + " was added to the reservation list for " + book.getTitle() + ".");
+    }
+
+    public Collection<BookInterface> getAllBooks() {
+        return books.values();
+    }
+
+    private String normalize(String title) {
+        return title.trim().toLowerCase();
     }
 }

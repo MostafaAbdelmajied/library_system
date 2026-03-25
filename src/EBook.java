@@ -1,12 +1,10 @@
-public class EBook extends Book{
-
-    public EBook(String title) {
-        super(title);
+public class EBook extends Book {
+    public EBook(String title, String author, int year, boolean borrowable) {
+        super(title, author, year, borrowable);
     }
 
     @Override
-    public void borrowBook(User user) {
-        System.out.println( user.getName()+" borrowed the e-book: "+super.getTitle() );
-
+    public String getDescription() {
+        return "E-Book: " + super.getDescription();
     }
 }
